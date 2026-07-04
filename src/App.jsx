@@ -57,7 +57,7 @@ function App() {
       <Container>
         <Header>
           <Heading>
-            <IconSchool /> Plano de estudos
+            <IconSchool /> Teste
           </Heading>
         </Header>
         <ChecklistsWrapper>
