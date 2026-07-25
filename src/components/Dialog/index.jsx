@@ -24,6 +24,14 @@ export function Dialog({ isOpen, onClose, children }) {
     dialogRef.current.close();
   };
 
+  useEffect(() => {
+    const dialog = dialogRef.current
+    dialog?.addEventListener('close', onClose)
+    return () => {
+      dialog?.removeEventListener('close', onClose)
+    }
+  }, [onClose])
+
   return (
     <React.Fragment>
       <dialog ref={dialogRef} className="dialog">

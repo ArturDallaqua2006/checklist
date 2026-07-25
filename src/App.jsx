@@ -9,64 +9,36 @@ import { SubHeading } from "./components/SubHeading";
 import { ToDoItem } from "./components/ToDoItem";
 import { ToDoList } from "./components/ToDoList";
 import { Dialog } from "./components/Dialog";
-import { useState } from "react";
+import { use } from "react";
 import { TextInput } from "./components/TextInput";
 import { SaveButton } from "./components/SaveButton";
 import { TodoForm } from "./components/TodoForm";
-
-const todos = [
-  {
-    id: 1,
-    description: "JSX e componentes",
-    completed: false,
-    createdAt: "2022-10-31",
-  },
-  {
-    id: 2,
-    description: "Props, state e hooks",
-    completed: false,
-    createdAt: "2022-10-31",
-  },
-  {
-    id: 3,
-    description: "Ciclo de vida dos componentes",
-    completed: false,
-    createdAt: "2022-10-31",
-  },
-  {
-    id: 4,
-    description: "Testes unitários com Jest",
-    completed: false,
-    createdAt: "2022-10-31",
-  },
-];
-const completed = [
-  {
-    id: 5,
-    description: "Controle de inputs e formulários controlados",
-    completed: true,
-    createdAt: "2022-10-31",
-  },
-  {
-    id: 6,
-    description: "Rotas dinâmicas",
-    completed: true,
-    createdAt: "2022-10-31",
-  },
-];
+import { TodoGroup } from "./components/TodoGroup";
+import { EmptyState } from "./components/EmptyState";
+import TodoContext from "./components/todoProvider/todoContext";
 
 function App() {
-  const [showDialog, setShowDialog] = useState(false);
+  const {
+    todos,
+    addTodo,
+    showDialog,
+    openFormTodoDialog,
+    closeFormTodoDialog,
+    selectedTodo,
+    editTodo
+  } = use(TodoContext);
+  const contexto = use(TodoContext);
+  console.log("O contexto veio assim:", contexto);
+  console.log("Conteúdo do selectedTodo:", selectedTodo);
 
-  const toggleDialog = () => {
-    setShowDialog(!showDialog);
-    console.log("Alternar Modal");
+  const handleFormSubmit = (formData) => {
+    if (selectedTodo) {
+      editTodo(formData);
+    } else {
+      addTodo(formData);
+      closeFormTodoDialog();
+    }
   };
-
-  const addTodo = () => {
-    console.log('Precisamos add um novo todo')
-    toggleDialog()
-  }
 
   return (
     <main>
@@ -77,25 +49,50 @@ function App() {
           </Heading>
         </Header>
         <ChecklistsWrapper>
-          <SubHeading>Para estudar</SubHeading>
+          <TodoGroup
+            heading="Para Estudar"
+            items={todos.filter((t) => !t.completed)}
+          ></TodoGroup>
+          {todos.length == 0 && <EmptyState/>}
+          <TodoGroup
+            heading="Concluido"
+            items={todos.filter((t) => t.completed)}
+          ></TodoGroup>
+          {/* <SubHeading>Para estudar</SubHeading>
           <ToDoList>
-            {todos.map(function (t) {
-              return <ToDoItem key={t.id} item={t} />;
-            })}
+            {console.log("Seus todos atuais:", todos)}
+
+              .map(function (t) {
+                return (
+                  <ToDoItem
+                    key={t.id}
+                    item={t}
+                    onToggleCompleted={toggleTodoCompleted}
+                    onDeleteTodo={deleteTodo}
+                  />
+                );
+              })}
           </ToDoList>
           <SubHeading>Concluído</SubHeading>
           <ToDoList>
-            {completed.map(function (t) {
-              return <ToDoItem key={t.id} item={t} />;
-            })}
-          </ToDoList>
+            {todos
+              .filter((t) => t.completed)
+              .map(function (t) {
+                return <ToDoItem 
+                    key={t.id}
+                    item={t}
+                    onToggleCompleted={toggleTodoCompleted}
+                    onDeleteTodo={deleteTodo}/>;
+              })}
+          </ToDoList> */}
           <Footer>
-            <Dialog isOpen={showDialog} onClose={toggleDialog}>
-              <TodoForm onSubmit={addTodo}>
-                
-              </TodoForm>
+            <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
+              <TodoForm
+                onSubmit={handleFormSubmit}
+                defaultValue={selectedTodo?.description}
+              ></TodoForm>
             </Dialog>
-            <FabButton onClick={toggleDialog}>
+            <FabButton onClick={() => openFormTodoDialog()}>
               <IconPlus />
             </FabButton>
           </Footer>
